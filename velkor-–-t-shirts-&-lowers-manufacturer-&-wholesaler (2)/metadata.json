@@ -1,0 +1,6 @@
+{
+  "name": "VELKOR – T-Shirts & Lowers Manufacturer & Wholesaler",
+  "description": "VELKOR is a garments manufacturer and wholesaler in Basti, Uttar Pradesh specializing in wholesale T-Shirts and Lowers across NS Terry, 4-Way Lycra NS, Nylon Spandex Terry, and Cotton.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
