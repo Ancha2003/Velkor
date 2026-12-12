@@ -30,6 +30,16 @@ const ROUTE_TITLES: Record<string, string> = {
   '/admin': 'Owner Admin Dashboard | VELKOR',
 };
 
+const ROUTE_DESCRIPTIONS: Record<string, string> = {
+  '/': 'Direct factory wholesale T-Shirts and Lowers in NS Terry, 4-Way Lycra NS, Nylon Spandex Terry, and Cotton. Request bulk quotes from VELKOR Basti.',
+  '/t-shirts': 'Explore VELKOR wholesale T-Shirts in NS Terry, 4-Way Lycra NS, Nylon Spandex Terry, and Cotton starting from ₹250–₹300 per piece.',
+  '/lowers': 'Shop bulk track pants and lowers manufactured by VELKOR across NS Terry, 4-Way Lycra NS, Nylon Spandex Terry, and Cotton.',
+  '/fabrics': 'Compare VELKOR fabrics: NS Terry, 4-Way Lycra NS, Nylon Spandex Terry, and Cotton with GSM specs and stretch performance.',
+  '/wholesale': 'Custom garment manufacturing and private-label wholesale from VELKOR Basti. Flat 10% bulk discount on 6+ pieces plus GST.',
+  '/about': 'Learn about VELKOR garment manufacturing unit in Harraiya, Basti, Uttar Pradesh producing quality wholesale T-Shirts and Lowers.',
+  '/contact': 'Contact VELKOR wholesale desk in Basti, UP via phone, email, or WhatsApp for bulk T-Shirts and Lowers pricing.',
+};
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
   const [products, setProducts] = useState<Product[]>([]);
@@ -71,15 +81,38 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[currentPath] || ROUTE_TITLES['/'];
-    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    if (!robotsMeta) {
-      robotsMeta = document.createElement('meta');
-      robotsMeta.name = 'robots';
-      document.head.appendChild(robotsMeta);
-    }
     const cleanPath = currentPath.replace(/\/+$/, '') || '/';
-    robotsMeta.content = cleanPath === '/admin' ? 'noindex, nofollow' : 'index, follow';
+    const pageTitle = ROUTE_TITLES[cleanPath] || ROUTE_TITLES['/'];
+    const pageDesc = ROUTE_DESCRIPTIONS[cleanPath] || ROUTE_DESCRIPTIONS['/'];
+    const canonicalUrl = `${window.location.origin}${cleanPath}`;
+
+    document.title = pageTitle;
+
+    const setMeta = (selector: string, attrName: 'name' | 'property', key: string, content: string) => {
+      let el = document.querySelector(selector) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attrName, key);
+        document.head.appendChild(el);
+      }
+      el.content = content;
+    };
+
+    setMeta('meta[name="description"]', 'name', 'description', pageDesc);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', pageDesc);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', pageDesc);
+    setMeta('meta[name="robots"]', 'name', 'robots', cleanPath === '/admin' ? 'noindex, nofollow' : 'index, follow');
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.rel = 'canonical';
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.href = canonicalUrl;
   }, [currentPath]);
 
   const navigate = useCallback((path: string) => {
